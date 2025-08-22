@@ -1,0 +1,114 @@
+pubspec.yaml
+name: cobra_bot_sk
+description: A simple trading bot app for MT5
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ">=2.17.0 <3.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  http: ^0.13.6
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^2.0.0
+
+flutter:
+  uses-material-design: true
+pubspec.yaml
+import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
+
+void main() {
+  runApp(const MyApp());
+}
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      title: 'Cobra Bot Sk',
+      theme: ThemeData(
+        primarySwatch: Colors.blue,
+      ),
+      home: const TradingScreen(),
+    );
+  }
+}
+
+class TradingScreen extends StatefulWidget {
+  const TradingScreen({super.key});
+
+  @override
+  State<TradingScreen> createState() => _TradingScreenState();
+}
+
+class _TradingScreenState extends State<TradingScreen> {
+  String _status = "Idle";
+
+  Future<void> _sendCommand(String command) async {
+    setState(() {
+      _status = "Sending $command...";
+    });
+
+    try {
+      // Replace with your backend server URL (MT5 bridge)
+      var url = Uri.parse("http://your-server-ip:5000/trade");
+      var response = await http.post(url, body: {"command": command});
+
+      if (response.statusCode == 200) {
+        setState(() {
+          _status = "Success: $command executed";
+        });
+      } else {
+        setState(() {
+          _status = "Error: ${response.body}";
+        });
+      }
+    } catch (e) {
+      setState(() {
+        _status = "Connection failed: $e";
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text("Cobra Bot Sk"),
+      ),
+      body: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(
+              _status,
+              style: const TextStyle(fontSize: 18),
+            ),
+            const SizedBox(height: 20),
+            ElevatedButton(
+              onPressed: () => _sendCommand("buy"),
+              child: const Text("Buy"),
+            ),
+            ElevatedButton(
+              onPressed: () => _sendCommand("sell"),
+              child: const Text("Sell"),
+            ),
+            ElevatedButton(
+              onPressed: () => _sendCommand("close"),
+              child: const Text("Close Trade"),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
